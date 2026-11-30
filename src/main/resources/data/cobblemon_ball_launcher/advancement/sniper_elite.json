@@ -1,0 +1,29 @@
+{
+  "parent": "cobblemon_ball_launcher:ready_aim_catch",
+  "display": {
+    "icon": {
+      "id": "cobblemon:ancient_jet_ball"
+    },
+    "title": {
+      "translate": "advancement.cobblemon_ball_launcher.sniper_elite.title"
+    },
+    "description": {
+      "translate": "advancement.cobblemon_ball_launcher.sniper_elite.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "rewards": {
+    "experience": 100
+  },
+  "criteria": {
+    "longshot_capture": {
+      "trigger": "cobblemon_ball_launcher:launched_capture",
+      "conditions": {
+        "min_distance": 40.0
+      }
+    }
+  }
+}

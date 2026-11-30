@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/shoot_arrow",
+  "display": {
+    "icon": {
+      "id": "cobblemon:poke_ball"
+    },
+    "title": {
+      "translate": "advancement.cobblemon_ball_launcher.ready_aim_catch.title"
+    },
+    "description": {
+      "translate": "advancement.cobblemon_ball_launcher.ready_aim_catch.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "launched_capture": {
+      "trigger": "cobblemon_ball_launcher:launched_capture"
+    }
+  }
+}

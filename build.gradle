@@ -1,0 +1,200 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'org.jetbrains.kotlin.jvm' version '2.2.21'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+def fullModVersion = "${project.findProperty('release_version') ?: mod_version}+mc${minecraft_version}"
+version = fullModVersion
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+kotlin {
+    jvmToolchain(21)
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_21
+        apiVersion = KotlinVersion.KOTLIN_2_2
+        languageVersion = KotlinVersion.KOTLIN_2_2
+    }
+}
+
+repositories {
+    maven {
+        name = 'Kotlin for Forge'
+        url = 'https://thedarkcolour.github.io/KotlinForForge/'
+        content { includeGroup 'thedarkcolour' }
+    }
+    maven {
+        name = 'Cobblemon'
+        url = 'https://maven.impactdev.net/repository/development/'
+        content { includeGroup 'com.cobblemon' }
+    }
+    mavenCentral()
+}
+
+neoForge {
+    enable {
+        version = project.neo_version
+        disableRecompilation = true
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run/server')
+        }
+        configureEach {
+            jvmArguments.addAll('-Xmx3G', '-XX:ActiveProcessorCount=2')
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    addModdingDependenciesTo sourceSets.test
+}
+
+dependencies {
+    implementation "thedarkcolour:kotlinforforge-neoforge:${kff_version}"
+    implementation("com.cobblemon:neoforge:${cobblemon_version}") {
+        transitive = false
+    }
+
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.ow2.asm:asm:9.7.1'
+    testImplementation 'org.tomlj:tomlj:1.1.1'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    maxHeapSize = '768m'
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            kff_version_range      : kff_version_range,
+            cobblemon_version_range: cobblemon_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : fullModVersion,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.named('jar', Jar) {
+    from('LICENSE')
+    from('CREDITS.md')
+    from('art/logo/logo-256.png') {
+        rename { 'logo.png' }
+    }
+    manifest {
+        attributes(
+                'Implementation-Title': mod_name,
+                'Implementation-Version': fullModVersion,
+        )
+    }
+}
+
+tasks.register('verifyJar') {
+    group = 'verification'
+    description = 'Checks the mod jar: Java 21 class versions, no bundled third-party classes or Cobblemon assets, and logo presence.'
+    dependsOn tasks.named('jar')
+    def jarFile = tasks.named('jar').flatMap { it.archiveFile }
+    def logoSource = file('art/logo/logo-256.png')
+    inputs.file jarFile
+    inputs.file logoSource
+    doLast {
+        def problems = []
+        new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { zip ->
+            zip.entries().each { e ->
+                if (e.name.endsWith('.class')) {
+                    zip.getInputStream(e).withCloseable { s ->
+                        def b = s.readNBytes(8)
+                        int major = ((b[6] & 0xff) << 8) | (b[7] & 0xff)
+                        if (major != 65) problems << "${e.name}: class file major version ${major}, expected 65"
+                    }
+                }
+                if (e.name.startsWith('assets/cobblemon/')) problems << "${e.name}: copies a Cobblemon asset"
+                if (['dev/shadowsoffire/', 'net/mehvahdjukaar/', 'com/cobblemon/'].any { e.name.startsWith(it) }) {
+                    problems << "${e.name}: bundles an external mod class"
+                }
+            }
+            def logo = zip.getEntry('logo.png')
+            if (logo == null) {
+                problems << 'logo.png: missing'
+            } else if (zip.getInputStream(logo).bytes != logoSource.bytes) {
+                problems << 'logo.png: differs from art/logo/logo-256.png'
+            }
+        }
+        if (!problems.isEmpty()) throw new GradleException("verifyJar failed:\n" + problems.join('\n'))
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'verifyJar'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            groupId = mod_group_id
+            artifactId = mod_artifact_id
+            from components.java
+        }
+    }
+    repositories {
+        maven { url = "file://${project.projectDir}/repo" }
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

@@ -1,0 +1,257 @@
+package codes.honor.cobblemonballlauncher
+
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
+import java.nio.file.Files
+import java.nio.file.Path
+
+class BytecodeSafetyAndMixinTest {
+    private val forbiddenServerPrefixes =
+        listOf(
+            "net/minecraft/client/",
+            "com/mojang/blaze3d/",
+            "com/cobblemon/mod/common/client/",
+            "net/neoforged/neoforge/client/",
+        )
+
+    @Test
+    fun `non-client classes never reference client-only packages`() {
+        val classRoots =
+            listOf(
+                Path.of("build/classes/kotlin/main"),
+                Path.of("build/classes/java/main"),
+            ).filter { Files.isDirectory(it) }
+        assertTrue(classRoots.isNotEmpty(), "Expected compiled main classes under build/classes")
+
+        val violations = mutableListOf<String>()
+        for (root in classRoots) {
+            Files.walk(root).use { stream ->
+                stream
+                    .filter { Files.isRegularFile(it) && it.toString().endsWith(".class") }
+                    .forEach { classFile ->
+                        val bytes = Files.readAllBytes(classFile)
+                        val reader = ClassReader(bytes)
+                        val className = reader.className
+                        if (!className.startsWith("codes/honor/cobblemonballlauncher/client/")) {
+                            scanClassReferences(reader, className, violations)
+                        }
+                    }
+            }
+        }
+        assertTrue(violations.isEmpty(), "Client-only references in common/server classes:\n" + violations.joinToString("\n"))
+    }
+
+    @Test
+    fun `all mixin target classes and methods exist on the minecraft and cobblemon classpath`() {
+        assertMethodExists(
+            "net.minecraft.world.item.ProjectileWeaponItem",
+            "getSupportedHeldProjectiles",
+            "(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Predicate;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.ProjectileWeaponItem",
+            "getAllSupportedProjectiles",
+            "(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Predicate;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.ProjectileWeaponItem",
+            "draw",
+            "(" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Lnet/minecraft/world/entity/LivingEntity;" +
+                ")Ljava/util/List;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.ProjectileWeaponItem",
+            "createProjectile",
+            "(" +
+                "Lnet/minecraft/world/level/Level;" +
+                "Lnet/minecraft/world/entity/LivingEntity;" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Z)Lnet/minecraft/world/entity/projectile/Projectile;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.BowItem",
+            "getAllSupportedProjectiles",
+            "()Ljava/util/function/Predicate;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.CrossbowItem",
+            "getAllSupportedProjectiles",
+            "()Ljava/util/function/Predicate;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.CrossbowItem",
+            "getSupportedHeldProjectiles",
+            "()Ljava/util/function/Predicate;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.CrossbowItem",
+            "createProjectile",
+            "(" +
+                "Lnet/minecraft/world/level/Level;" +
+                "Lnet/minecraft/world/entity/LivingEntity;" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Z)Lnet/minecraft/world/entity/projectile/Projectile;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.CrossbowItem",
+            "use",
+            "(" +
+                "Lnet/minecraft/world/level/Level;" +
+                "Lnet/minecraft/world/entity/player/Player;" +
+                "Lnet/minecraft/world/InteractionHand;" +
+                ")Lnet/minecraft/world/InteractionResultHolder;",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.CrossbowItem",
+            "performShooting",
+            "(" +
+                "Lnet/minecraft/world/level/Level;" +
+                "Lnet/minecraft/world/entity/LivingEntity;" +
+                "Lnet/minecraft/world/InteractionHand;" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "FFLnet/minecraft/world/entity/LivingEntity;)V",
+        )
+        assertMethodExists(
+            "net.minecraft.world.item.ItemStack",
+            "releaseUsing",
+            "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",
+        )
+        assertMethodExists(
+            "net.minecraft.world.entity.Entity",
+            "spawnAtLocation",
+            "(Lnet/minecraft/world/item/ItemStack;F)Lnet/minecraft/world/entity/item/ItemEntity;",
+        )
+
+        val ballResource =
+            Thread.currentThread().contextClassLoader.getResource(
+                "com/cobblemon/mod/common/entity/pokeball/EmptyPokeBallEntity.class",
+            )
+        assertNotNull(ballResource, "Expected Cobblemon EmptyPokeBallEntity on test classpath")
+    }
+
+    private fun assertMethodExists(
+        className: String,
+        methodName: String,
+        descriptor: String,
+    ) {
+        val resourcePath = className.replace('.', '/') + ".class"
+        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream(resourcePath)
+        assertNotNull(stream, "Missing target class $className")
+        val methods = mutableSetOf<String>()
+        stream!!.use { input ->
+            ClassReader(input).accept(
+                object : ClassVisitor(Opcodes.ASM9) {
+                    override fun visitMethod(
+                        access: Int,
+                        name: String,
+                        desc: String,
+                        signature: String?,
+                        exceptions: Array<out String>?,
+                    ): MethodVisitor? {
+                        methods.add("$name$desc")
+                        return null
+                    }
+                },
+                ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES,
+            )
+        }
+        assertTrue(
+            methods.contains("$methodName$descriptor"),
+            "Missing target method $className#$methodName$descriptor (found: ${methods.filter { it.startsWith(methodName) }})",
+        )
+    }
+
+    private fun scanClassReferences(
+        reader: ClassReader,
+        ownerClass: String,
+        violations: MutableList<String>,
+    ) {
+        fun checkInternalName(internalName: String?) {
+            if (internalName == null) return
+            if (forbiddenServerPrefixes.any { internalName.startsWith(it) }) {
+                violations.add("$ownerClass -> $internalName")
+            }
+        }
+
+        fun checkDescriptor(desc: String?) {
+            if (desc == null) return
+            val type = Type.getType(desc)
+            when (type.sort) {
+                Type.OBJECT -> checkInternalName(type.internalName)
+                Type.ARRAY -> if (type.elementType.sort == Type.OBJECT) checkInternalName(type.elementType.internalName)
+                Type.METHOD -> {
+                    checkDescriptor(type.returnType.descriptor)
+                    type.argumentTypes.forEach { checkDescriptor(it.descriptor) }
+                }
+            }
+        }
+
+        reader.accept(
+            object : ClassVisitor(Opcodes.ASM9) {
+                override fun visit(
+                    version: Int,
+                    access: Int,
+                    name: String,
+                    signature: String?,
+                    superName: String?,
+                    interfaces: Array<out String>?,
+                ) {
+                    checkInternalName(superName)
+                    interfaces?.forEach(::checkInternalName)
+                }
+
+                override fun visitMethod(
+                    access: Int,
+                    name: String,
+                    descriptor: String,
+                    signature: String?,
+                    exceptions: Array<out String>?,
+                ): MethodVisitor {
+                    checkDescriptor(descriptor)
+                    exceptions?.forEach(::checkInternalName)
+                    return object : MethodVisitor(Opcodes.ASM9) {
+                        override fun visitTypeInsn(
+                            opcode: Int,
+                            type: String,
+                        ) {
+                            checkInternalName(type)
+                        }
+
+                        override fun visitFieldInsn(
+                            opcode: Int,
+                            owner: String,
+                            name: String,
+                            descriptor: String,
+                        ) {
+                            checkInternalName(owner)
+                            checkDescriptor(descriptor)
+                        }
+
+                        override fun visitMethodInsn(
+                            opcode: Int,
+                            owner: String,
+                            name: String,
+                            descriptor: String,
+                            isInterface: Boolean,
+                        ) {
+                            checkInternalName(owner)
+                            checkDescriptor(descriptor)
+                        }
+                    }
+                }
+            },
+            ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES,
+        )
+    }
+}

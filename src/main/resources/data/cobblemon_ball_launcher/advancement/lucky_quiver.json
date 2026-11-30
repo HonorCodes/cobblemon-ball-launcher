@@ -1,0 +1,26 @@
+{
+  "parent": "cobblemon_ball_launcher:ready_aim_catch",
+  "display": {
+    "icon": {
+      "id": "cobblemon:ultra_ball"
+    },
+    "title": {
+      "translate": "advancement.cobblemon_ball_launcher.lucky_quiver.title"
+    },
+    "description": {
+      "translate": "advancement.cobblemon_ball_launcher.lucky_quiver.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "conserved_capture": {
+      "trigger": "cobblemon_ball_launcher:launched_capture",
+      "conditions": {
+        "require_ammo_saved": true
+      }
+    }
+  }
+}

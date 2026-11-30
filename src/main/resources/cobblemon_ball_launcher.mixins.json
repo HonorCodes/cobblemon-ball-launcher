@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "codes.honor.cobblemonballlauncher.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BowItemMixin",
+    "CrossbowItemMixin",
+    "EmptyPokeBallEntityMixin",
+    "ItemStackMixin",
+    "ProjectileWeaponItemMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
