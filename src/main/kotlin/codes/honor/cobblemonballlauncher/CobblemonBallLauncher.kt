@@ -4,7 +4,6 @@ import codes.honor.cobblemonballlauncher.advancement.LauncherCriteria
 import codes.honor.cobblemonballlauncher.compat.CobblemonCaptureHook
 import codes.honor.cobblemonballlauncher.config.CommonConfig
 import codes.honor.cobblemonballlauncher.event.LauncherEvents
-import codes.honor.cobblemonballlauncher.registry.LauncherDataComponents
 import com.mojang.logging.LogUtils
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
@@ -20,9 +19,7 @@ class CobblemonBallLauncher(modBus: IEventBus, container: ModContainer) {
         LOGGER.info("Cobblemon Ball Launcher {} initializing", container.modInfo.version)
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC)
 
-        LauncherDataComponents.REGISTRY.register(modBus)
         LauncherCriteria.REGISTRY.register(modBus)
-
         modBus.addListener(::onCommonSetup)
 
         LauncherEvents.register(NeoForge.EVENT_BUS)

@@ -1,11 +1,11 @@
 package codes.honor.cobblemonballlauncher.ammo
 
 import codes.honor.cobblemonballlauncher.Guard
+import codes.honor.cobblemonballlauncher.ballistics.LaunchedBallToken
 import codes.honor.cobblemonballlauncher.ballistics.LaunchedBallTracker
+import codes.honor.cobblemonballlauncher.ballistics.ShotTokenStorage
 import codes.honor.cobblemonballlauncher.ballistics.WeaponStatResolver
 import codes.honor.cobblemonballlauncher.config.CommonConfig
-import codes.honor.cobblemonballlauncher.registry.LaunchedBallToken
-import codes.honor.cobblemonballlauncher.registry.LauncherDataComponents
 import codes.honor.cobblemonballlauncher.tag.LauncherTags
 import com.cobblemon.mod.common.item.PokeBallItem
 import net.minecraft.core.component.DataComponentType
@@ -207,7 +207,7 @@ object BallAmmoHooks {
                 ammoSavedByRoll = savedByRoll,
                 stabilized = stabilized,
             )
-        drawnStack.set(LauncherDataComponents.SHOT_TOKEN.get(), token)
+        ShotTokenStorage.write(drawnStack, token)
 
         if (savedByRoll && shooter is ServerPlayer) {
             serverLevel.playSound(
@@ -237,7 +237,7 @@ object BallAmmoHooks {
             }
             val firstLoaded = charged.items.firstOrNull() ?: return
             val targetBallItem = firstLoaded.item as? PokeBallItem ?: return
-            val existingToken = firstLoaded.get(LauncherDataComponents.SHOT_TOKEN.get())
+            val existingToken = ShotTokenStorage.read(firstLoaded)
             val needsFreshAmmo =
                 existingToken == null ||
                     LaunchedBallTracker.isShotIdAlreadyClaimed(existingToken.shotId)

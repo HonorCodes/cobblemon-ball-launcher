@@ -4,7 +4,6 @@ import codes.honor.cobblemonballlauncher.Guard
 import codes.honor.cobblemonballlauncher.ammo.BallAmmoHooks
 import codes.honor.cobblemonballlauncher.ammo.PendingBowShot
 import codes.honor.cobblemonballlauncher.config.CommonConfig
-import codes.honor.cobblemonballlauncher.registry.LauncherDataComponents
 import com.cobblemon.mod.common.entity.pokeball.EmptyPokeBallEntity
 import com.cobblemon.mod.common.item.PokeBallItem
 import net.minecraft.core.component.DataComponents
@@ -28,7 +27,7 @@ object BallLauncherHooks {
         val ballEntity = EmptyPokeBallEntity(ballItem.pokeBall, level, shooter)
         ballEntity.owner = shooter
 
-        val token = ammo.get(LauncherDataComponents.SHOT_TOKEN.get())
+        val token = ShotTokenStorage.read(ammo)
         val hasIntangibleFlag = ammo.has(DataComponents.INTANGIBLE_PROJECTILE)
 
         if (token != null) {

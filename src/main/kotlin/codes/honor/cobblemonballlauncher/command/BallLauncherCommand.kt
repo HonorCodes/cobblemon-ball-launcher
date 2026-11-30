@@ -25,7 +25,10 @@ object BallLauncherCommand {
                             val stack = player.mainHandItem
                             if (!BallAmmoHooks.isLauncherWeapon(stack)) {
                                 ctx.source.sendFailure(
-                                    Component.translatable("message.cobblemon_ball_launcher.not_launcher_weapon"),
+                                    Component.translatableWithFallback(
+                                        "message.cobblemon_ball_launcher.not_launcher_weapon",
+                                        "Hold an eligible bow or crossbow in your main hand to inspect its launcher ballistics.",
+                                    ),
                                 )
                                 return@executes 0
                             }
@@ -41,13 +44,16 @@ object BallLauncherCommand {
                                 } else if (!nextAmmo.isEmpty) {
                                     nextAmmo.hoverName.copy().withStyle(ChatFormatting.YELLOW)
                                 } else {
-                                    Component.translatable("message.cobblemon_ball_launcher.none_ammo").withStyle(ChatFormatting.GRAY)
+                                    Component
+                                        .translatableWithFallback("message.cobblemon_ball_launcher.none_ammo", "None")
+                                        .withStyle(ChatFormatting.GRAY)
                                 }
 
                             ctx.source.sendSuccess(
                                 {
-                                    Component.translatable(
+                                    Component.translatableWithFallback(
                                         "message.cobblemon_ball_launcher.inspect_summary",
+                                        "[%s] Ball Speed: %s b/t | Catch Multiplier: %sx | Save Chance: %s%% basic / %s%% special | Queued Ammo: %s",
                                         stack.hoverName,
                                         String.format(Locale.ROOT, "%.2f", preview.fullDrawBallSpeed),
                                         String.format(Locale.ROOT, "%.2f", serverCatch),

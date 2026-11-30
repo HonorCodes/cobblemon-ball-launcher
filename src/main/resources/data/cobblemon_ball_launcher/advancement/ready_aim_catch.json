@@ -5,10 +5,12 @@
       "id": "cobblemon:poke_ball"
     },
     "title": {
-      "translate": "advancement.cobblemon_ball_launcher.ready_aim_catch.title"
+      "translate": "advancement.cobblemon_ball_launcher.ready_aim_catch.title",
+      "fallback": "Ready, Aim, Catch!"
     },
     "description": {
-      "translate": "advancement.cobblemon_ball_launcher.ready_aim_catch.description"
+      "translate": "advancement.cobblemon_ball_launcher.ready_aim_catch.description",
+      "fallback": "Catch a wild Pokémon with an offhand Poké Ball fired from a bow or crossbow"
     },
     "frame": "task",
     "show_toast": true,
