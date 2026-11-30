@@ -5,10 +5,12 @@
       "id": "cobblemon:ultra_ball"
     },
     "title": {
-      "translate": "advancement.cobblemon_ball_launcher.lucky_quiver.title"
+      "translate": "advancement.cobblemon_ball_launcher.lucky_quiver.title",
+      "fallback": "Lucky Quiver"
     },
     "description": {
-      "translate": "advancement.cobblemon_ball_launcher.lucky_quiver.description"
+      "translate": "advancement.cobblemon_ball_launcher.lucky_quiver.description",
+      "fallback": "Catch a wild Pokémon using a launched Poké Ball that was conserved without spending ammo"
     },
     "frame": "goal",
     "show_toast": true,

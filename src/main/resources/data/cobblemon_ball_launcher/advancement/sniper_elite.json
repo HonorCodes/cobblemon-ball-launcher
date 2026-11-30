@@ -5,10 +5,12 @@
       "id": "cobblemon:ancient_jet_ball"
     },
     "title": {
-      "translate": "advancement.cobblemon_ball_launcher.sniper_elite.title"
+      "translate": "advancement.cobblemon_ball_launcher.sniper_elite.title",
+      "fallback": "Marksman Trainer"
     },
     "description": {
-      "translate": "advancement.cobblemon_ball_launcher.sniper_elite.description"
+      "translate": "advancement.cobblemon_ball_launcher.sniper_elite.description",
+      "fallback": "Catch a wild Pokémon from at least 40 blocks away with a launched Poké Ball"
     },
     "frame": "challenge",
     "show_toast": true,

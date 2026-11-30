@@ -2,9 +2,9 @@ package codes.honor.cobblemonballlauncher.client
 
 import codes.honor.cobblemonballlauncher.Guard
 import codes.honor.cobblemonballlauncher.ammo.BallAmmoHooks
+import codes.honor.cobblemonballlauncher.ballistics.ShotTokenStorage
 import codes.honor.cobblemonballlauncher.ballistics.WeaponStatResolver
 import codes.honor.cobblemonballlauncher.config.ClientConfig
-import codes.honor.cobblemonballlauncher.registry.LauncherDataComponents
 import com.cobblemon.mod.common.item.PokeBallItem
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.screens.Screen
@@ -36,7 +36,7 @@ object LauncherTooltipHandler {
                 val charged = stack.get(DataComponents.CHARGED_PROJECTILES)
                 val first = charged?.items?.firstOrNull()
                 if (first != null && first.item is PokeBallItem) {
-                    val token = first.get(LauncherDataComponents.SHOT_TOKEN.get())
+                    val token = ShotTokenStorage.read(first)
                     val isFree = (token != null && token.freeShot) || first.has(DataComponents.INTANGIBLE_PROJECTILE)
                     if (isFree) {
                         lines.add(

@@ -48,6 +48,59 @@ class BytecodeSafetyAndMixinTest {
     }
 
     @Test
+    fun `mod registers zero client-synced registries or custom network payloads`() {
+        val classRoots =
+            listOf(
+                Path.of("build/classes/kotlin/main"),
+                Path.of("build/classes/java/main"),
+            ).filter { Files.isDirectory(it) }
+        assertTrue(classRoots.isNotEmpty())
+
+        val forbiddenApis =
+            setOf(
+                "net/neoforged/neoforge/network/event/RegisterPayloadHandlersEvent",
+                "net/neoforged/neoforge/registries/DeferredRegister\$DataComponents",
+                "net/neoforged/neoforge/registries/DeferredRegister\$Blocks",
+                "net/neoforged/neoforge/registries/DeferredRegister\$Items",
+            )
+        val hits = mutableListOf<String>()
+        for (root in classRoots) {
+            Files.walk(root).use { stream ->
+                stream
+                    .filter { Files.isRegularFile(it) && it.toString().endsWith(".class") }
+                    .forEach { classFile ->
+                        val reader = ClassReader(Files.readAllBytes(classFile))
+                        reader.accept(
+                            object : ClassVisitor(Opcodes.ASM9) {
+                                override fun visitMethod(
+                                    access: Int,
+                                    name: String,
+                                    descriptor: String,
+                                    signature: String?,
+                                    exceptions: Array<out String>?,
+                                ): MethodVisitor = object : MethodVisitor(Opcodes.ASM9) {
+                                    override fun visitMethodInsn(
+                                        opcode: Int,
+                                        owner: String,
+                                        mName: String,
+                                        mDesc: String,
+                                        isInterface: Boolean,
+                                    ) {
+                                        if (owner in forbiddenApis || mName == "createDataComponents") {
+                                            hits.add("${reader.className} -> $owner#$mName")
+                                        }
+                                    }
+                                }
+                            },
+                            ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES,
+                        )
+                    }
+            }
+        }
+        assertTrue(hits.isEmpty(), "Found client-synced registry or payload registration:\n" + hits.joinToString("\n"))
+    }
+
+    @Test
     fun `all mixin target classes and methods exist on the minecraft and cobblemon classpath`() {
         assertMethodExists(
             "net.minecraft.world.item.ProjectileWeaponItem",
