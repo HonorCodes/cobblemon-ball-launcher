@@ -31,18 +31,6 @@ public abstract class ProjectileWeaponItemMixin {
     }
 
     @Inject(
-        method = "getAllSupportedProjectiles(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Predicate;",
-        at = @At("RETURN"),
-        cancellable = true
-    )
-    private void cobblemonBallLauncher$wrapAllProjectiles(
-        ItemStack stack,
-        CallbackInfoReturnable<Predicate<ItemStack>> cir
-    ) {
-        cir.setReturnValue(BallAmmoHooks.INSTANCE.wrapInventoryPredicate(stack, cir.getReturnValue()));
-    }
-
-    @Inject(
         method = "draw",
         at = @At("HEAD"),
         cancellable = true

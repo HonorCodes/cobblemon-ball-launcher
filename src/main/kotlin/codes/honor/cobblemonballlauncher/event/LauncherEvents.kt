@@ -3,23 +3,22 @@ package codes.honor.cobblemonballlauncher.event
 import codes.honor.cobblemonballlauncher.ammo.BallAmmoHooks
 import codes.honor.cobblemonballlauncher.ballistics.BallLauncherHooks
 import codes.honor.cobblemonballlauncher.command.BallLauncherCommand
-import codes.honor.cobblemonballlauncher.network.LauncherNetwork
-import net.minecraft.server.level.ServerPlayer
+import com.cobblemon.mod.common.item.PokeBallItem
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.neoforged.bus.api.EventPriority
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.event.RegisterCommandsEvent
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent
 import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent
-import net.neoforged.neoforge.event.entity.player.PlayerEvent
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 
 object LauncherEvents {
     fun register(forgeBus: IEventBus) {
-        forgeBus.addListener(EventPriority.HIGH, ::onGetProjectile)
+        forgeBus.addListener(EventPriority.LOWEST, ::onGetProjectile)
+        forgeBus.addListener(EventPriority.HIGHEST, ::onRightClickItem)
         forgeBus.addListener(EventPriority.NORMAL, BallLauncherHooks::onEntityJoinLevel)
         forgeBus.addListener(::onRegisterCommands)
-        forgeBus.addListener(::onPlayerLoggedIn)
-        forgeBus.addListener(::onPlayerRespawn)
-        forgeBus.addListener(::onPlayerChangedDimension)
     }
 
     private fun onGetProjectile(event: LivingGetProjectileEvent) {
@@ -34,22 +33,20 @@ object LauncherEvents {
         }
     }
 
+    private fun onRightClickItem(event: PlayerInteractEvent.RightClickItem) {
+        if (event.hand != InteractionHand.OFF_HAND) {
+            return
+        }
+        if (event.itemStack.item !is PokeBallItem) {
+            return
+        }
+        if (BallAmmoHooks.shouldBlockOffhandBallThrow(event.entity)) {
+            event.cancellationResult = InteractionResult.FAIL
+            event.isCanceled = true
+        }
+    }
+
     private fun onRegisterCommands(event: RegisterCommandsEvent) {
         BallLauncherCommand.register(event.dispatcher)
-    }
-
-    private fun onPlayerLoggedIn(event: PlayerEvent.PlayerLoggedInEvent) {
-        val player = event.entity as? ServerPlayer ?: return
-        LauncherNetwork.syncToPlayer(player)
-    }
-
-    private fun onPlayerRespawn(event: PlayerEvent.PlayerRespawnEvent) {
-        val player = event.entity as? ServerPlayer ?: return
-        LauncherNetwork.syncToPlayer(player)
-    }
-
-    private fun onPlayerChangedDimension(event: PlayerEvent.PlayerChangedDimensionEvent) {
-        val player = event.entity as? ServerPlayer ?: return
-        LauncherNetwork.syncToPlayer(player)
     }
 }

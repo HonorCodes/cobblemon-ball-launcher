@@ -23,16 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CrossbowItemMixin {
 
     @Inject(
-        method = "getAllSupportedProjectiles()Ljava/util/function/Predicate;",
-        at = @At("RETURN"),
-        cancellable = true
-    )
-    private void cobblemonBallLauncher$wrapLegacyCrossbowPredicate(CallbackInfoReturnable<Predicate<ItemStack>> cir) {
-        ItemStack defaultStack = ((Item) (Object) this).getDefaultInstance();
-        cir.setReturnValue(BallAmmoHooks.INSTANCE.wrapInventoryPredicate(defaultStack, cir.getReturnValue()));
-    }
-
-    @Inject(
         method = "getSupportedHeldProjectiles()Ljava/util/function/Predicate;",
         at = @At("RETURN"),
         cancellable = true

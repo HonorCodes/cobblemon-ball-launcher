@@ -1,27 +1,21 @@
 package codes.honor.cobblemonballlauncher
 
 import codes.honor.cobblemonballlauncher.advancement.LaunchedCaptureTrigger
-import codes.honor.cobblemonballlauncher.ammo.AmmoMode
 import codes.honor.cobblemonballlauncher.ballistics.LaunchedBallTracker
+import codes.honor.cobblemonballlauncher.config.CommonConfig
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.Optional
 import java.util.UUID
 
-class AmmoModeAndTokenTest {
+class ShotTokenAndConfigTest {
     @Test
-    fun `ammo mode cycles deterministically and parses names`() {
-        assertEquals(AmmoMode.BALLS_ONLY, AmmoMode.AUTO.next())
-        assertEquals(AmmoMode.ARROWS_ONLY, AmmoMode.BALLS_ONLY.next())
-        assertEquals(AmmoMode.AUTO, AmmoMode.ARROWS_ONLY.next())
-
-        assertEquals(AmmoMode.AUTO, AmmoMode.fromNameOrNull("auto"))
-        assertEquals(AmmoMode.BALLS_ONLY, AmmoMode.fromNameOrNull("BALLS_ONLY"))
-        assertEquals(AmmoMode.ARROWS_ONLY, AmmoMode.fromNameOrNull("arrows_only"))
-        assertNull(AmmoMode.fromNameOrNull("invalid"))
+    fun `preventOffhandBallThrowWithRangedWeapon defaults to true in CommonConfig`() {
+        assertEquals(true, CommonConfig.preventOffhandBallThrowWithRangedWeapon.default)
+        assertEquals(true, CommonConfig.enabled.default)
+        assertEquals(false, CommonConfig.allowSavingGuaranteedBalls.default)
     }
 
     @Test

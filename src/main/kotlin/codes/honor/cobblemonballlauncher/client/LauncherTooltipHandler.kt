@@ -1,7 +1,6 @@
 package codes.honor.cobblemonballlauncher.client
 
 import codes.honor.cobblemonballlauncher.Guard
-import codes.honor.cobblemonballlauncher.ammo.AmmoMode
 import codes.honor.cobblemonballlauncher.ammo.BallAmmoHooks
 import codes.honor.cobblemonballlauncher.ballistics.WeaponStatResolver
 import codes.honor.cobblemonballlauncher.config.ClientConfig
@@ -109,18 +108,11 @@ object LauncherTooltipHandler {
                 )
             }
 
-            if (player != null) {
-                val mode = BallAmmoHooks.getPlayerAmmoMode(player)
-                if (mode != AmmoMode.AUTO) {
-                    lines.add(
-                        Component
-                            .translatable(
-                                "tooltip.cobblemon_ball_launcher.active_mode",
-                                Component.translatable(mode.translationKey),
-                            ).withStyle(ChatFormatting.YELLOW),
-                    )
-                }
-            }
+            lines.add(
+                Component
+                    .translatable("tooltip.cobblemon_ball_launcher.offhand_hint")
+                    .withStyle(ChatFormatting.DARK_GRAY),
+            )
         }
     }
 }
