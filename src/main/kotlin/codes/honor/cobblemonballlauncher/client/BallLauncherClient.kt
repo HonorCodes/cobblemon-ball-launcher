@@ -23,6 +23,8 @@ class BallLauncherClient(modBus: IEventBus, container: ModContainer) {
             IConfigScreenFactory { modContainer, parent -> ConfigurationScreen(modContainer, parent) },
         )
 
+        modBus.addListener(DynamicBowPackResources::onAddPackFinders)
+        modBus.addListener(WeaponBallDrawRenderer::onRegisterAdditionalModels)
         modBus.addListener(::onRegisterGuiLayers)
         NeoForge.EVENT_BUS.addListener(LauncherTooltipHandler::onItemTooltip)
     }

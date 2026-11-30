@@ -30,6 +30,7 @@
   "cobblemon_ball_launcher.configuration.multishotInaccuracyMultiplier": "Multishot Inaccuracy Multiplier",
   "cobblemon_ball_launcher.configuration.playSaveChime": "Play Ball-Saved Chime",
   "cobblemon_ball_launcher.configuration.preventOffhandBallThrowWithRangedWeapon": "Prevent Offhand Ball Throw With Ranged Weapon",
+  "cobblemon_ball_launcher.configuration.renderBallInWeaponDraw": "Render Poké Ball In Weapon Draw",
   "cobblemon_ball_launcher.configuration.showHudAmmoIndicator": "Show HUD Ammo Indicator",
   "cobblemon_ball_launcher.configuration.showWeaponTooltips": "Show Weapon Ballistics Tooltips",
   "cobblemon_ball_launcher.configuration.ui": "HUD & Tooltips",

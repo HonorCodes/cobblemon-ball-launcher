@@ -10,7 +10,7 @@ Put the Poké Ball you want to shoot in your **offhand**, hold your bow or cross
 - **Catch rate**: Scales with your weapon's full-draw damage (`Power`, modded bow base damage, and Apotheosis arrow/projectile damage), up to `2.5x` by default, with a small bonus on long shots past 24 blocks. Uncharged tap-shots get no bonus.
 - **Ammo saving**: Arrow-saving effects apply at half strength (`chance / 2`). `Endless Quiver` gives a 50% chance not to consume your ball; vanilla `Infinity` gives 50% on standard 1x Poké Balls. Guaranteed-catch balls like Master Balls are never duplicated, and saved shots never drop an item on a miss.
 - **Offhand safety**: Blocks accidental hand-throws from your offhand while holding a ranged weapon. Enabled by default in settings.
-- **HUD & tooltips**: Displays the queued Poké Ball or arrow beside your hotbar and shows launcher stats on bow and crossbow tooltips.
+- **Draw visuals, HUD & tooltips**: Optional on the client. Clients with the mod installed see the queued Poké Ball drawn back on the bowstring or loaded on the crossbow instead of an arrow, plus a hotbar ammo indicator and launcher stats on weapon tooltips.
 
 ## Requirements & Compatibility
 

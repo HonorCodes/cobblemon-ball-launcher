@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "cobblemon_ball_launcher:item/bow_ball_pulling_1"
+  }
+}
