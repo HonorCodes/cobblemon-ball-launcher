@@ -40,32 +40,25 @@ object WeaponStatResolver {
     private val APOTHIC_PROJ_DAMAGE = ResourceLocation.fromNamespaceAndPath("apothic_attributes", "projectile_damage")
     private val ENDLESS_QUIVER_ID = ResourceLocation.fromNamespaceAndPath("apothic_enchanting", "endless_quiver")
 
-    fun velocityParameters(): VelocityParameters =
-        VelocityParameters(
-            baseFullDrawVelocity = CommonConfig.baseFullDrawBallVelocity.get(),
-            minVelocity = CommonConfig.minBallVelocity.get(),
-            maxVelocity = CommonConfig.maxBallVelocity.get(),
-            drawSpeedBonusWeight = CommonConfig.drawSpeedVelocityBonusWeight.get(),
-        )
+    fun velocityParameters(): VelocityParameters = VelocityParameters(
+        baseFullDrawVelocity = CommonConfig.baseFullDrawBallVelocity.get(),
+        minVelocity = CommonConfig.minBallVelocity.get(),
+        maxVelocity = CommonConfig.maxBallVelocity.get(),
+        drawSpeedBonusWeight = CommonConfig.drawSpeedVelocityBonusWeight.get(),
+    )
 
-    fun catchRateParameters(): CatchRateParameters =
-        CatchRateParameters(
-            damageThreshold = CommonConfig.damageThreshold.get(),
-            damageScale = CommonConfig.damageScale.get(),
-            damageLogCoefficient = CommonConfig.damageLogCoefficient.get(),
-            minMultiplier = CommonConfig.minCatchRateMultiplier.get(),
-            maxMultiplier = CommonConfig.maxCatchRateMultiplier.get(),
-            longshotStartDistance = CommonConfig.longshotStartDistance.get(),
-            longshotFullDistance = CommonConfig.longshotFullDistance.get(),
-            maxLongshotBonus = CommonConfig.maxLongshotBonus.get(),
-        )
+    fun catchRateParameters(): CatchRateParameters = CatchRateParameters(
+        damageThreshold = CommonConfig.damageThreshold.get(),
+        damageScale = CommonConfig.damageScale.get(),
+        damageLogCoefficient = CommonConfig.damageLogCoefficient.get(),
+        minMultiplier = CommonConfig.minCatchRateMultiplier.get(),
+        maxMultiplier = CommonConfig.maxCatchRateMultiplier.get(),
+        longshotStartDistance = CommonConfig.longshotStartDistance.get(),
+        longshotFullDistance = CommonConfig.longshotFullDistance.get(),
+        maxLongshotBonus = CommonConfig.maxLongshotBonus.get(),
+    )
 
-    fun computeLaunchVelocity(
-        shooter: LivingEntity,
-        weapon: ItemStack,
-        pokeBall: PokeBall,
-        rawWeaponVelocity: Double,
-    ): Double {
+    fun computeLaunchVelocity(shooter: LivingEntity, weapon: ItemStack, pokeBall: PokeBall, rawWeaponVelocity: Double): Double {
         val arrowVelocityMult = readOptionalAttribute(shooter, APOTHIC_ARROW_VELOCITY, 1.0)
         val drawSpeedMult = readOptionalAttribute(shooter, APOTHIC_DRAW_SPEED, 1.0)
         val chargeRatio =
@@ -85,22 +78,12 @@ object WeaponStatResolver {
         )
     }
 
-    fun computeServerCatchMultiplier(
-        level: ServerLevel,
-        shooter: LivingEntity,
-        weapon: ItemStack,
-        rawWeaponVelocity: Double,
-    ): Double {
+    fun computeServerCatchMultiplier(level: ServerLevel, shooter: LivingEntity, weapon: ItemStack, rawWeaponVelocity: Double): Double {
         val effectiveDamage = resolveServerEffectiveDamage(level, shooter, weapon, rawWeaponVelocity)
         return BallisticsMath.computeDamageCatchMultiplier(effectiveDamage, catchRateParameters())
     }
 
-    fun resolveServerEffectiveDamage(
-        level: ServerLevel,
-        shooter: LivingEntity,
-        weapon: ItemStack,
-        rawWeaponVelocity: Double,
-    ): Double {
+    fun resolveServerEffectiveDamage(level: ServerLevel, shooter: LivingEntity, weapon: ItemStack, rawWeaponVelocity: Double): Double {
         val probeArrowStack = Items.ARROW.defaultInstance
         val baseArrowDamage =
             Guard.runOrDefault("WeaponStatResolver.customArrow", 2.0) {
@@ -128,11 +111,7 @@ object WeaponStatResolver {
         return (baseArrowDamage * safeVelocity + bonusItemAttack * 0.5) * arrowDamageMult * projDamageMult
     }
 
-    fun rollServerBallSave(
-        level: ServerLevel,
-        weapon: ItemStack,
-        ballStack: ItemStack,
-    ): Boolean {
+    fun rollServerBallSave(level: ServerLevel, weapon: ItemStack, ballStack: ItemStack): Boolean {
         val ballItem = ballStack.item as? com.cobblemon.mod.common.item.PokeBallItem ?: return false
         if (ballStack.`is`(LauncherTags.NEVER_SAVE_BALLS)) {
             return false
@@ -229,11 +208,7 @@ object WeaponStatResolver {
         )
     }
 
-    private fun readOptionalAttribute(
-        entity: LivingEntity,
-        attributeId: ResourceLocation,
-        defaultValue: Double,
-    ): Double {
+    private fun readOptionalAttribute(entity: LivingEntity, attributeId: ResourceLocation, defaultValue: Double): Double {
         val holder = BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).orElse(null) ?: return defaultValue
         val instance = entity.getAttribute(holder) ?: return defaultValue
         val value = instance.value

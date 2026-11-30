@@ -44,7 +44,12 @@ def encode_png(pixels: list[list[tuple[int, int, int, int]]]) -> bytes:
 
     ihdr = struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0)
     idat = zlib.compress(bytes(raw), level=9)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", idat)
+        + chunk(b"IEND", b"")
+    )
 
 
 def render_grid() -> list[list[tuple[int, int, int, int]]]:
@@ -73,8 +78,18 @@ def render_grid() -> list[list[tuple[int, int, int, int]]]:
         grid[sy2][sx2] = STRING_COL
 
     bow_points = [
-        (10, 5), (12, 5), (14, 6), (16, 7), (18, 8), (20, 10),
-        (22, 12), (23, 14), (24, 16), (25, 18), (26, 20), (26, 21),
+        (10, 5),
+        (12, 5),
+        (14, 6),
+        (16, 7),
+        (18, 8),
+        (20, 10),
+        (22, 12),
+        (23, 14),
+        (24, 16),
+        (25, 18),
+        (26, 20),
+        (26, 21),
     ]
     for bx, by in bow_points:
         grid[by][bx] = WOOD_LIGHT
@@ -103,9 +118,7 @@ def render_grid() -> list[list[tuple[int, int, int, int]]]:
             dy = y - cy
             dist = math.hypot(dx, dy)
             if dist <= radius + 0.45:
-                if dist >= radius - 0.55:
-                    grid[y][x] = ORB_BAND
-                elif abs(dx + dy) <= 0.75:
+                if dist >= radius - 0.55 or abs(dx + dy) <= 0.75:
                     grid[y][x] = ORB_BAND
                 elif dx + dy < 0:
                     grid[y][x] = ORB_RED_HI if (dx < -1.0 and dy < -1.0) else ORB_RED
@@ -137,7 +150,10 @@ def main() -> int:
             print(f"Missing {TARGET}", file=sys.stderr)
             return 1
         if TARGET.read_bytes() != png_bytes:
-            print(f"{TARGET} is out of date with scripts/generate_logo.py", file=sys.stderr)
+            print(
+                f"{TARGET} is out of date with scripts/generate_logo.py",
+                file=sys.stderr,
+            )
             return 1
         return 0
 

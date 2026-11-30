@@ -13,12 +13,7 @@ import net.neoforged.neoforge.registries.DeferredHolder
 import net.neoforged.neoforge.registries.DeferredRegister
 import java.util.UUID
 
-data class LaunchedBallToken(
-    val shotId: UUID,
-    val freeShot: Boolean,
-    val ammoSavedByRoll: Boolean,
-    val stabilized: Boolean,
-) {
+data class LaunchedBallToken(val shotId: UUID, val freeShot: Boolean, val ammoSavedByRoll: Boolean, val stabilized: Boolean) {
     companion object {
         val CODEC: Codec<LaunchedBallToken> =
             RecordCodecBuilder.create { instance ->

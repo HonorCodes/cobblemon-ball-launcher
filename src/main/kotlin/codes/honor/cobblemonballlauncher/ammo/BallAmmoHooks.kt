@@ -47,10 +47,7 @@ object BallAmmoHooks {
 
     fun getPlayerAmmoMode(player: Player): AmmoMode = player.getData(LauncherAttachments.AMMO_MODE.get())
 
-    fun setPlayerAmmoMode(
-        player: Player,
-        mode: AmmoMode,
-    ) {
+    fun setPlayerAmmoMode(player: Player, mode: AmmoMode) {
         player.setData(LauncherAttachments.AMMO_MODE.get(), mode)
     }
 
@@ -79,10 +76,7 @@ object BallAmmoHooks {
         }
     }
 
-    fun isValidBallAmmo(
-        stack: ItemStack,
-        isOffhand: Boolean,
-    ): Boolean {
+    fun isValidBallAmmo(stack: ItemStack, isOffhand: Boolean): Boolean {
         if (stack.isEmpty || !isConfigEnabled()) {
             return false
         }
@@ -98,10 +92,7 @@ object BallAmmoHooks {
         return true
     }
 
-    fun wrapHeldPredicate(
-        weapon: ItemStack,
-        basePredicate: Predicate<ItemStack>,
-    ): Predicate<ItemStack> {
+    fun wrapHeldPredicate(weapon: ItemStack, basePredicate: Predicate<ItemStack>): Predicate<ItemStack> {
         if (insideBaseCheck.get() || !isLauncherWeapon(weapon)) {
             return basePredicate
         }
@@ -110,10 +101,7 @@ object BallAmmoHooks {
         }
     }
 
-    fun wrapInventoryPredicate(
-        weapon: ItemStack,
-        basePredicate: Predicate<ItemStack>,
-    ): Predicate<ItemStack> {
+    fun wrapInventoryPredicate(weapon: ItemStack, basePredicate: Predicate<ItemStack>): Predicate<ItemStack> {
         if (insideBaseCheck.get() || !isLauncherWeapon(weapon)) {
             return basePredicate
         }
@@ -122,11 +110,7 @@ object BallAmmoHooks {
         }
     }
 
-    fun adjustResolvedProjectile(
-        shooter: LivingEntity,
-        weapon: ItemStack,
-        currentAmmo: ItemStack,
-    ): ItemStack {
+    fun adjustResolvedProjectile(shooter: LivingEntity, weapon: ItemStack, currentAmmo: ItemStack): ItemStack {
         if (!isLauncherWeapon(weapon)) {
             return currentAmmo
         }
@@ -136,6 +120,7 @@ object BallAmmoHooks {
 
         return when (getPlayerAmmoMode(shooter)) {
             AmmoMode.AUTO -> currentAmmo
+
             AmmoMode.BALLS_ONLY -> {
                 if (currentAmmo.item is PokeBallItem) {
                     currentAmmo
@@ -143,6 +128,7 @@ object BallAmmoHooks {
                     findBallInPlayerInventory(shooter)
                 }
             }
+
             AmmoMode.ARROWS_ONLY -> {
                 if (currentAmmo.item !is PokeBallItem) {
                     currentAmmo
@@ -172,10 +158,7 @@ object BallAmmoHooks {
         return ItemStack.EMPTY
     }
 
-    private fun findArrowOnlyForWeapon(
-        player: Player,
-        weapon: ItemStack,
-    ): ItemStack {
+    private fun findArrowOnlyForWeapon(player: Player, weapon: ItemStack): ItemStack {
         val weaponItem = weapon.item as? ProjectileWeaponItem ?: return ItemStack.EMPTY
         insideBaseCheck.set(true)
         return try {
@@ -197,11 +180,7 @@ object BallAmmoHooks {
         }
     }
 
-    fun drawBallAmmo(
-        weapon: ItemStack,
-        ammo: ItemStack,
-        shooter: LivingEntity,
-    ): List<ItemStack> {
+    fun drawBallAmmo(weapon: ItemStack, ammo: ItemStack, shooter: LivingEntity): List<ItemStack> {
         if (ammo.isEmpty || ammo.item !is PokeBallItem) {
             return emptyList()
         }
@@ -273,11 +252,7 @@ object BallAmmoHooks {
         return listOf(drawnStack)
     }
 
-    fun postCrescendoShootReload(
-        level: ServerLevel,
-        player: Player,
-        crossbow: ItemStack,
-    ) {
+    fun postCrescendoShootReload(level: ServerLevel, player: Player, crossbow: ItemStack) {
         Guard.run("BallAmmoHooks.postCrescendoShootReload") {
             val charged = crossbow.get(DataComponents.CHARGED_PROJECTILES) ?: return
             if (charged.isEmpty) {
@@ -296,6 +271,7 @@ object BallAmmoHooks {
             @Suppress("UNCHECKED_CAST")
             val crescendoShotsType =
                 BuiltInRegistries.DATA_COMPONENT_TYPE.get(CRESCENDO_SHOTS_ID) as? DataComponentType<Int>
+
             @Suppress("UNCHECKED_CAST")
             val crescendoProjType =
                 BuiltInRegistries.DATA_COMPONENT_TYPE.get(CRESCENDO_PROJ_ID)
@@ -326,10 +302,7 @@ object BallAmmoHooks {
         }
     }
 
-    private fun findSpecificBallInPlayer(
-        player: Player,
-        ballItem: PokeBallItem,
-    ): ItemStack {
+    private fun findSpecificBallInPlayer(player: Player, ballItem: PokeBallItem): ItemStack {
         val offhand = player.getItemInHand(InteractionHand.OFF_HAND)
         if (!offhand.isEmpty && offhand.item === ballItem) {
             return offhand
@@ -363,8 +336,7 @@ object BallAmmoHooks {
         activePendingShot.remove()
     }
 
-    private fun isConfigEnabled(): Boolean =
-        if (CommonConfig.SPEC.isLoaded) CommonConfig.enabled.get() else true
+    private fun isConfigEnabled(): Boolean = if (CommonConfig.SPEC.isLoaded) CommonConfig.enabled.get() else true
 
     private fun isOffhandRequiredForGuaranteed(): Boolean =
         if (CommonConfig.SPEC.isLoaded) CommonConfig.requireOffhandForGuaranteedBalls.get() else true

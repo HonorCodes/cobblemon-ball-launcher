@@ -17,10 +17,7 @@ import net.neoforged.neoforge.common.NeoForge
 import org.slf4j.Logger
 
 @Mod(MOD_ID)
-class CobblemonBallLauncher(
-    modBus: IEventBus,
-    container: ModContainer,
-) {
+class CobblemonBallLauncher(modBus: IEventBus, container: ModContainer) {
     init {
         LOGGER.info("Cobblemon Ball Launcher {} initializing", container.modInfo.version)
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC)

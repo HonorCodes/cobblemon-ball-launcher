@@ -23,10 +23,7 @@ import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.network.PacketDistributor
 
 @Mod(value = MOD_ID, dist = [Dist.CLIENT])
-class BallLauncherClient(
-    modBus: IEventBus,
-    container: ModContainer,
-) {
+class BallLauncherClient(modBus: IEventBus, container: ModContainer) {
     init {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC)
         container.registerExtensionPoint(

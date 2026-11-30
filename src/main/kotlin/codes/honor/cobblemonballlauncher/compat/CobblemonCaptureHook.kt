@@ -13,18 +13,12 @@ import java.util.Collections
 import java.util.UUID
 
 object CobblemonCaptureHook {
-    private data class CaptureAttemptSnapshot(
-        val shotDistance: Double,
-        val totalMultiplier: Double,
-        val ammoSavedByRoll: Boolean,
-    )
+    private data class CaptureAttemptSnapshot(val shotDistance: Double, val totalMultiplier: Double, val ammoSavedByRoll: Boolean)
 
     private val recentCapturedPokemon: MutableMap<UUID, CaptureAttemptSnapshot> =
         Collections.synchronizedMap(
             object : LinkedHashMap<UUID, CaptureAttemptSnapshot>(128, 0.75f, true) {
-                override fun removeEldestEntry(
-                    eldest: MutableMap.MutableEntry<UUID, CaptureAttemptSnapshot>?,
-                ): Boolean = size > 512
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<UUID, CaptureAttemptSnapshot>?): Boolean = size > 512
             },
         )
 
@@ -76,11 +70,7 @@ object CobblemonCaptureHook {
         }
     }
 
-    private fun recordHitSnapshot(
-        ballEntity: EmptyPokeBallEntity,
-        pokemonUuid: UUID,
-        hitPos: net.minecraft.world.phys.Vec3,
-    ) {
+    private fun recordHitSnapshot(ballEntity: EmptyPokeBallEntity, pokemonUuid: UUID, hitPos: net.minecraft.world.phys.Vec3) {
         val record = LaunchedBallTracker.readRecord(ballEntity) ?: return
         val params = WeaponStatResolver.catchRateParameters()
         val distance = record.launchOrigin.distanceTo(hitPos)

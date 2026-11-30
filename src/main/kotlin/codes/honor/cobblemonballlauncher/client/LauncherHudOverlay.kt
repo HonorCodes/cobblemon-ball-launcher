@@ -13,10 +13,7 @@ import net.minecraft.world.item.CrossbowItem
 import net.minecraft.world.item.ItemStack
 
 object LauncherHudOverlay {
-    fun render(
-        guiGraphics: GuiGraphics,
-        deltaTracker: DeltaTracker,
-    ) {
+    fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
         if (!ClientConfig.SPEC.isLoaded || !ClientConfig.showHudAmmoIndicator.get()) {
             return
         }
@@ -85,10 +82,7 @@ object LauncherHudOverlay {
         return null
     }
 
-    private fun resolveDisplayProjectile(
-        player: Player,
-        weapon: ItemStack,
-    ): ItemStack {
+    private fun resolveDisplayProjectile(player: Player, weapon: ItemStack): ItemStack {
         if (weapon.item is CrossbowItem) {
             val charged = weapon.get(DataComponents.CHARGED_PROJECTILES)
             val firstCharged = charged?.items?.firstOrNull()
@@ -99,10 +93,7 @@ object LauncherHudOverlay {
         return player.getProjectile(weapon)
     }
 
-    private fun countMatchingAmmo(
-        player: Player,
-        sample: ItemStack,
-    ): Int {
+    private fun countMatchingAmmo(player: Player, sample: ItemStack): Int {
         var sum = 0
         for (slot in 0 until player.inventory.containerSize) {
             val s = player.inventory.getItem(slot)
