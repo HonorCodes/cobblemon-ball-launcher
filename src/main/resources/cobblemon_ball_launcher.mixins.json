@@ -4,10 +4,10 @@
   "package": "codes.honor.cobblemonballlauncher.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BowItemMixin",
     "CrossbowItemMixin",
     "EmptyPokeBallEntityMixin",
     "ItemStackMixin",
+    "PokeBallItemMixin",
     "ProjectileWeaponItemMixin"
   ],
   "client": [],

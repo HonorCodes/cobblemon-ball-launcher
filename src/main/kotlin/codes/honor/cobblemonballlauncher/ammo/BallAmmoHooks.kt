@@ -1,10 +1,10 @@
 package codes.honor.cobblemonballlauncher.ammo
 
 import codes.honor.cobblemonballlauncher.Guard
+import codes.honor.cobblemonballlauncher.ballistics.LaunchedBallTracker
 import codes.honor.cobblemonballlauncher.ballistics.WeaponStatResolver
 import codes.honor.cobblemonballlauncher.config.CommonConfig
 import codes.honor.cobblemonballlauncher.registry.LaunchedBallToken
-import codes.honor.cobblemonballlauncher.registry.LauncherAttachments
 import codes.honor.cobblemonballlauncher.registry.LauncherDataComponents
 import codes.honor.cobblemonballlauncher.tag.LauncherTags
 import com.cobblemon.mod.common.item.PokeBallItem
@@ -27,6 +27,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.ProjectileWeaponItem
 import net.minecraft.world.item.component.ChargedProjectiles
 import net.minecraft.world.item.enchantment.EnchantmentHelper
+import net.neoforged.neoforge.common.Tags
 import net.neoforged.neoforge.common.util.FakePlayer
 import java.util.UUID
 import java.util.function.Predicate
@@ -44,12 +45,6 @@ object BallAmmoHooks {
 
     private val insideBaseCheck: ThreadLocal<Boolean> = ThreadLocal.withInitial { false }
     private val activePendingShot: ThreadLocal<PendingBowShot?> = ThreadLocal.withInitial { null }
-
-    fun getPlayerAmmoMode(player: Player): AmmoMode = player.getData(LauncherAttachments.AMMO_MODE.get())
-
-    fun setPlayerAmmoMode(player: Player, mode: AmmoMode) {
-        player.setData(LauncherAttachments.AMMO_MODE.get(), mode)
-    }
 
     fun isLauncherWeapon(weapon: ItemStack): Boolean {
         if (weapon.isEmpty || !isConfigEnabled()) {
@@ -76,20 +71,34 @@ object BallAmmoHooks {
         }
     }
 
-    fun isValidBallAmmo(stack: ItemStack, isOffhand: Boolean): Boolean {
+    fun isRangedWeapon(stack: ItemStack): Boolean {
+        if (stack.isEmpty) {
+            return false
+        }
+        if (stack.item is ProjectileWeaponItem) {
+            return true
+        }
+        return stack.`is`(Tags.Items.RANGED_WEAPON_TOOLS) ||
+            stack.`is`(Tags.Items.TOOLS_BOW) ||
+            stack.`is`(Tags.Items.TOOLS_CROSSBOW) ||
+            stack.`is`(LauncherTags.INCLUDED_LAUNCHERS)
+    }
+
+    fun shouldBlockOffhandBallThrow(player: Player): Boolean {
+        if (!isOffhandThrowBlockedByConfig()) {
+            return false
+        }
+        return isRangedWeapon(player.mainHandItem)
+    }
+
+    fun isValidBallAmmo(stack: ItemStack): Boolean {
         if (stack.isEmpty || !isConfigEnabled()) {
             return false
         }
-        val ballItem = stack.item as? PokeBallItem ?: return false
-        if (stack.`is`(LauncherTags.EXCLUDED_BALLS)) {
+        if (stack.item !is PokeBallItem) {
             return false
         }
-        if (!isOffhand && isOffhandRequiredForGuaranteed()) {
-            if (ballItem.pokeBall.catchRateModifier.isGuaranteed() || stack.`is`(LauncherTags.OFFHAND_ONLY_BALLS)) {
-                return false
-            }
-        }
-        return true
+        return !stack.`is`(LauncherTags.EXCLUDED_BALLS)
     }
 
     fun wrapHeldPredicate(weapon: ItemStack, basePredicate: Predicate<ItemStack>): Predicate<ItemStack> {
@@ -97,16 +106,7 @@ object BallAmmoHooks {
             return basePredicate
         }
         return Predicate { candidate ->
-            basePredicate.test(candidate) || isValidBallAmmo(candidate, isOffhand = true)
-        }
-    }
-
-    fun wrapInventoryPredicate(weapon: ItemStack, basePredicate: Predicate<ItemStack>): Predicate<ItemStack> {
-        if (insideBaseCheck.get() || !isLauncherWeapon(weapon)) {
-            return basePredicate
-        }
-        return Predicate { candidate ->
-            basePredicate.test(candidate) || isValidBallAmmo(candidate, isOffhand = false)
+            basePredicate.test(candidate) || isValidBallAmmo(candidate)
         }
     }
 
@@ -118,44 +118,21 @@ object BallAmmoHooks {
             return if (currentAmmo.item is PokeBallItem) ItemStack.EMPTY else currentAmmo
         }
 
-        return when (getPlayerAmmoMode(shooter)) {
-            AmmoMode.AUTO -> currentAmmo
+        val isMainHandWeapon =
+            shooter.mainHandItem === weapon ||
+                (!isLauncherWeapon(shooter.offhandItem) && ItemStack.isSameItemSameComponents(shooter.mainHandItem, weapon))
 
-            AmmoMode.BALLS_ONLY -> {
-                if (currentAmmo.item is PokeBallItem) {
-                    currentAmmo
-                } else {
-                    findBallInPlayerInventory(shooter)
-                }
-            }
-
-            AmmoMode.ARROWS_ONLY -> {
-                if (currentAmmo.item !is PokeBallItem) {
-                    currentAmmo
-                } else {
-                    findArrowOnlyForWeapon(shooter, weapon)
-                }
+        if (isMainHandWeapon) {
+            val offhand = shooter.getItemInHand(InteractionHand.OFF_HAND)
+            if (isValidBallAmmo(offhand)) {
+                return offhand
             }
         }
-    }
 
-    fun findBallInPlayerInventory(player: Player): ItemStack {
-        val offhand = player.getItemInHand(InteractionHand.OFF_HAND)
-        if (isValidBallAmmo(offhand, isOffhand = true)) {
-            return offhand
+        if (currentAmmo.item is PokeBallItem) {
+            return findArrowOnlyForWeapon(shooter, weapon)
         }
-        val mainHand = player.getItemInHand(InteractionHand.MAIN_HAND)
-        if (isValidBallAmmo(mainHand, isOffhand = true)) {
-            return mainHand
-        }
-        val inventory = player.inventory
-        for (slot in 0 until inventory.items.size) {
-            val candidate = inventory.items[slot]
-            if (isValidBallAmmo(candidate, isOffhand = false)) {
-                return candidate
-            }
-        }
-        return ItemStack.EMPTY
+        return currentAmmo
     }
 
     private fun findArrowOnlyForWeapon(player: Player, weapon: ItemStack): ItemStack {
@@ -263,7 +240,7 @@ object BallAmmoHooks {
             val existingToken = firstLoaded.get(LauncherDataComponents.SHOT_TOKEN.get())
             val needsFreshAmmo =
                 existingToken == null ||
-                    codes.honor.cobblemonballlauncher.ballistics.LaunchedBallTracker.isShotIdAlreadyClaimed(existingToken.shotId)
+                    LaunchedBallTracker.isShotIdAlreadyClaimed(existingToken.shotId)
             if (!needsFreshAmmo) {
                 return
             }
@@ -277,15 +254,17 @@ object BallAmmoHooks {
                 BuiltInRegistries.DATA_COMPONENT_TYPE.get(CRESCENDO_PROJ_ID)
                     as? DataComponentType<ChargedProjectiles>
 
-            val matchingSource = findSpecificBallInPlayer(player, targetBallItem)
-            if (matchingSource.isEmpty && !player.hasInfiniteMaterials()) {
+            val offhand = player.getItemInHand(InteractionHand.OFF_HAND)
+            val hasMatchingOffhand = !offhand.isEmpty && offhand.item === targetBallItem && isValidBallAmmo(offhand)
+
+            if (!hasMatchingOffhand && !player.hasInfiniteMaterials()) {
                 crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)
                 if (crescendoShotsType != null) crossbow.remove(crescendoShotsType)
                 if (crescendoProjType != null) crossbow.remove(crescendoProjType)
                 return
             }
 
-            val sourceForRoll = if (matchingSource.isEmpty) firstLoaded else matchingSource
+            val sourceForRoll = if (hasMatchingOffhand) offhand else firstLoaded
             val drawnList = drawBallAmmo(crossbow, sourceForRoll, player)
             if (drawnList.isEmpty()) {
                 crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)
@@ -300,24 +279,6 @@ object BallAmmoHooks {
                 crossbow.set(crescendoProjType, updatedCharged)
             }
         }
-    }
-
-    private fun findSpecificBallInPlayer(player: Player, ballItem: PokeBallItem): ItemStack {
-        val offhand = player.getItemInHand(InteractionHand.OFF_HAND)
-        if (!offhand.isEmpty && offhand.item === ballItem) {
-            return offhand
-        }
-        val mainHand = player.getItemInHand(InteractionHand.MAIN_HAND)
-        if (!mainHand.isEmpty && mainHand.item === ballItem) {
-            return mainHand
-        }
-        for (slot in 0 until player.inventory.items.size) {
-            val stack = player.inventory.items[slot]
-            if (!stack.isEmpty && stack.item === ballItem) {
-                return stack
-            }
-        }
-        return ItemStack.EMPTY
     }
 
     fun peekPendingBowShot(): PendingBowShot? = activePendingShot.get()
@@ -338,6 +299,6 @@ object BallAmmoHooks {
 
     private fun isConfigEnabled(): Boolean = if (CommonConfig.SPEC.isLoaded) CommonConfig.enabled.get() else true
 
-    private fun isOffhandRequiredForGuaranteed(): Boolean =
-        if (CommonConfig.SPEC.isLoaded) CommonConfig.requireOffhandForGuaranteedBalls.get() else true
+    private fun isOffhandThrowBlockedByConfig(): Boolean =
+        if (CommonConfig.SPEC.isLoaded) CommonConfig.preventOffhandBallThrowWithRangedWeapon.get() else true
 }

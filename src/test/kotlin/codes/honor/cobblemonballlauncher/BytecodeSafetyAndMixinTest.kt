@@ -56,11 +56,6 @@ class BytecodeSafetyAndMixinTest {
         )
         assertMethodExists(
             "net.minecraft.world.item.ProjectileWeaponItem",
-            "getAllSupportedProjectiles",
-            "(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Predicate;",
-        )
-        assertMethodExists(
-            "net.minecraft.world.item.ProjectileWeaponItem",
             "draw",
             "(" +
                 "Lnet/minecraft/world/item/ItemStack;" +
@@ -77,16 +72,6 @@ class BytecodeSafetyAndMixinTest {
                 "Lnet/minecraft/world/item/ItemStack;" +
                 "Lnet/minecraft/world/item/ItemStack;" +
                 "Z)Lnet/minecraft/world/entity/projectile/Projectile;",
-        )
-        assertMethodExists(
-            "net.minecraft.world.item.BowItem",
-            "getAllSupportedProjectiles",
-            "()Ljava/util/function/Predicate;",
-        )
-        assertMethodExists(
-            "net.minecraft.world.item.CrossbowItem",
-            "getAllSupportedProjectiles",
-            "()Ljava/util/function/Predicate;",
         )
         assertMethodExists(
             "net.minecraft.world.item.CrossbowItem",
@@ -131,6 +116,15 @@ class BytecodeSafetyAndMixinTest {
             "net.minecraft.world.entity.Entity",
             "spawnAtLocation",
             "(Lnet/minecraft/world/item/ItemStack;F)Lnet/minecraft/world/entity/item/ItemEntity;",
+        )
+        assertMethodExists(
+            "com.cobblemon.mod.common.item.PokeBallItem",
+            "use",
+            "(" +
+                "Lnet/minecraft/world/level/Level;" +
+                "Lnet/minecraft/world/entity/player/Player;" +
+                "Lnet/minecraft/world/InteractionHand;" +
+                ")Lnet/minecraft/world/InteractionResultHolder;",
         )
 
         val ballResource =

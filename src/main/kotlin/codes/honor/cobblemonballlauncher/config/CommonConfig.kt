@@ -6,7 +6,7 @@ object CommonConfig {
     val SPEC: ModConfigSpec
 
     val enabled: ModConfigSpec.BooleanValue
-    val requireOffhandForGuaranteedBalls: ModConfigSpec.BooleanValue
+    val preventOffhandBallThrowWithRangedWeapon: ModConfigSpec.BooleanValue
     val allowSavingGuaranteedBalls: ModConfigSpec.BooleanValue
     val infinitySavesSpecialBalls: ModConfigSpec.BooleanValue
     val ammoSaveDivisor: ModConfigSpec.DoubleValue
@@ -33,12 +33,12 @@ object CommonConfig {
         builder.push("ammo")
         enabled =
             builder
-                .comment("Enable launching Cobblemon Poke Balls from eligible bows and crossbows.")
+                .comment("Enable launching offhand Cobblemon Poke Balls from mainhand bows and crossbows.")
                 .define("enabled", true)
-        requireOffhandForGuaranteedBalls =
+        preventOffhandBallThrowWithRangedWeapon =
             builder
-                .comment("Require guaranteed-catch balls (Master Ball, Origin Ball, Ultimate Ball) to be held in offhand.")
-                .define("requireOffhandForGuaranteedBalls", true)
+                .comment("Prevent Poke Balls in the offhand from being hand-thrown while holding a ranged weapon in the mainhand.")
+                .define("preventOffhandBallThrowWithRangedWeapon", true)
         allowSavingGuaranteedBalls =
             builder
                 .comment("Allow ammo-conservation effects (such as Endless Quiver) to save guaranteed-catch balls.")
