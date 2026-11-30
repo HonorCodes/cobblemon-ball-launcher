@@ -11,6 +11,7 @@ object ClientConfig {
     val hudOffsetX: ModConfigSpec.IntValue
     val hudOffsetY: ModConfigSpec.IntValue
     val playSaveChime: ModConfigSpec.BooleanValue
+    val renderBallInWeaponDraw: ModConfigSpec.BooleanValue
 
     init {
         val builder = ModConfigSpec.Builder()
@@ -40,6 +41,10 @@ object ClientConfig {
             builder
                 .comment("Play a subtle audio chime when ammo conservation saves a Poke Ball.")
                 .define("playSaveChime", true)
+        renderBallInWeaponDraw =
+            builder
+                .comment("Render the queued Poke Ball on the bowstring or crossbow rail instead of an arrow while drawing or charged.")
+                .define("renderBallInWeaponDraw", true)
         builder.pop()
 
         SPEC = builder.build()

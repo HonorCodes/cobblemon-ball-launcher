@@ -38,7 +38,9 @@ class BytecodeSafetyAndMixinTest {
                         val bytes = Files.readAllBytes(classFile)
                         val reader = ClassReader(bytes)
                         val className = reader.className
-                        if (!className.startsWith("codes/honor/cobblemonballlauncher/client/")) {
+                        if (!className.startsWith("codes/honor/cobblemonballlauncher/client/") &&
+                            !className.startsWith("codes/honor/cobblemonballlauncher/mixin/client/")
+                        ) {
                             scanClassReferences(reader, className, violations)
                         }
                     }
@@ -179,6 +181,38 @@ class BytecodeSafetyAndMixinTest {
                 "Lnet/minecraft/world/InteractionHand;" +
                 ")Lnet/minecraft/world/InteractionResultHolder;",
         )
+        assertMethodExists(
+            "net.minecraft.client.renderer.entity.ItemRenderer",
+            "getModel",
+            "(" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Lnet/minecraft/world/level/Level;" +
+                "Lnet/minecraft/world/entity/LivingEntity;" +
+                "I)Lnet/minecraft/client/resources/model/BakedModel;",
+        )
+        assertMethodExists(
+            "net.minecraft.client.renderer.entity.ItemRenderer",
+            "render",
+            "(" +
+                "Lnet/minecraft/world/item/ItemStack;" +
+                "Lnet/minecraft/world/item/ItemDisplayContext;" +
+                "ZLcom/mojang/blaze3d/vertex/PoseStack;" +
+                "Lnet/minecraft/client/renderer/MultiBufferSource;" +
+                "IILnet/minecraft/client/resources/model/BakedModel;)V",
+        )
+
+        val mixinsJson = com.google.gson.JsonParser.parseString(
+            Files.readString(Path.of("src/main/resources/cobblemon_ball_launcher.mixins.json")),
+        ).asJsonObject
+        val commonMixins = mixinsJson.getAsJsonArray("mixins").map { it.asString }
+        val clientMixins = mixinsJson.getAsJsonArray("client").map { it.asString }
+        assertTrue(
+            commonMixins.none {
+                it.startsWith("client.")
+            },
+            "Client mixins must never be registered in common mixins array: $commonMixins",
+        )
+        assertTrue(clientMixins.contains("client.ItemRendererMixin"), "Expected client.ItemRendererMixin in client mixins array")
 
         val ballResource =
             Thread.currentThread().contextClassLoader.getResource(
