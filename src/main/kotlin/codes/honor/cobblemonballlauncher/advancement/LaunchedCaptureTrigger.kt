@@ -11,12 +11,7 @@ import java.util.Optional
 class LaunchedCaptureTrigger : SimpleCriterionTrigger<LaunchedCaptureTrigger.TriggerInstance>() {
     override fun codec(): Codec<TriggerInstance> = TriggerInstance.CODEC
 
-    fun trigger(
-        player: ServerPlayer,
-        shotDistance: Double,
-        totalMultiplier: Double,
-        ammoSavedByRoll: Boolean,
-    ) {
+    fun trigger(player: ServerPlayer, shotDistance: Double, totalMultiplier: Double, ammoSavedByRoll: Boolean) {
         trigger(player) { instance ->
             instance.matches(shotDistance, totalMultiplier, ammoSavedByRoll)
         }
@@ -30,11 +25,7 @@ class LaunchedCaptureTrigger : SimpleCriterionTrigger<LaunchedCaptureTrigger.Tri
     ) : SimpleCriterionTrigger.SimpleInstance {
         override fun player(): Optional<ContextAwarePredicate> = playerPredicate
 
-        fun matches(
-            shotDistance: Double,
-            totalMultiplier: Double,
-            ammoSavedByRoll: Boolean,
-        ): Boolean {
+        fun matches(shotDistance: Double, totalMultiplier: Double, ammoSavedByRoll: Boolean): Boolean {
             if (minDistance.isPresent && shotDistance < minDistance.get()) {
                 return false
             }

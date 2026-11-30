@@ -21,12 +21,7 @@ import net.minecraft.world.level.Level
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent
 
 object BallLauncherHooks {
-    fun createLaunchedBallProjectile(
-        level: Level,
-        shooter: LivingEntity,
-        weapon: ItemStack,
-        ammo: ItemStack,
-    ): Projectile? {
+    fun createLaunchedBallProjectile(level: Level, shooter: LivingEntity, weapon: ItemStack, ammo: ItemStack): Projectile? {
         val ballItem = ammo.item as? PokeBallItem ?: return null
         BallAmmoHooks.markPendingShotFulfilled()
 
@@ -67,12 +62,7 @@ object BallLauncherHooks {
         return ballEntity
     }
 
-    fun fireFallbackBowShot(
-        level: Level,
-        shooter: LivingEntity,
-        timeLeft: Int,
-        pending: PendingBowShot,
-    ) {
+    fun fireFallbackBowShot(level: Level, shooter: LivingEntity, timeLeft: Int, pending: PendingBowShot) {
         val serverLevel = level as? ServerLevel ?: return
         Guard.run("BallLauncherHooks.fireFallbackBowShot") {
             val totalUse = pending.weapon.getUseDuration(shooter)
@@ -155,10 +145,7 @@ object BallLauncherHooks {
         }
     }
 
-    private fun resolveShooterWeapon(
-        shooter: LivingEntity,
-        expectedWeaponId: net.minecraft.resources.ResourceLocation?,
-    ): ItemStack {
+    private fun resolveShooterWeapon(shooter: LivingEntity, expectedWeaponId: net.minecraft.resources.ResourceLocation?): ItemStack {
         val useItem = shooter.useItem
         if (!useItem.isEmpty && (expectedWeaponId == null || BuiltInRegistries.ITEM.getKey(useItem.item) == expectedWeaponId)) {
             return useItem

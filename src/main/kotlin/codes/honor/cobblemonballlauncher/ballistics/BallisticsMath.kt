@@ -64,10 +64,7 @@ object BallisticsMath {
         return (VANILLA_CROSSBOW_CHARGE_SECONDS / modifiedChargeSeconds).coerceIn(0.25, 2.5)
     }
 
-    fun computeDamageCatchMultiplier(
-        effectiveWeaponDamage: Double,
-        params: CatchRateParameters = CatchRateParameters(),
-    ): Double {
+    fun computeDamageCatchMultiplier(effectiveWeaponDamage: Double, params: CatchRateParameters = CatchRateParameters()): Double {
         val low = min(params.minMultiplier, params.maxMultiplier)
         val high = max(params.minMultiplier, params.maxMultiplier)
         if (!effectiveWeaponDamage.isFinite()) {
@@ -80,10 +77,7 @@ object BallisticsMath {
         return raw.coerceIn(low, high)
     }
 
-    fun computeLongshotMultiplier(
-        shotDistanceBlocks: Double,
-        params: CatchRateParameters = CatchRateParameters(),
-    ): Double {
+    fun computeLongshotMultiplier(shotDistanceBlocks: Double, params: CatchRateParameters = CatchRateParameters()): Double {
         if (!shotDistanceBlocks.isFinite() || params.maxLongshotBonus <= 0.0) {
             return 1.0
         }
@@ -109,11 +103,7 @@ object BallisticsMath {
         return product.coerceIn(low, high)
     }
 
-    fun computeBallSaveChance(
-        arrowSaveProbability: Double,
-        divisor: Double = 2.0,
-        maxSaveChance: Double = 0.50,
-    ): Double {
+    fun computeBallSaveChance(arrowSaveProbability: Double, divisor: Double = 2.0, maxSaveChance: Double = 0.50): Double {
         if (!arrowSaveProbability.isFinite() || arrowSaveProbability <= 0.0) {
             return 0.0
         }
@@ -123,13 +113,7 @@ object BallisticsMath {
         return scaled.coerceIn(0.0, safeMax)
     }
 
-    private fun sanitizePositive(
-        value: Double,
-        fallback: Double,
-    ): Double = if (value.isFinite() && value > 0.0) value else fallback
+    private fun sanitizePositive(value: Double, fallback: Double): Double = if (value.isFinite() && value > 0.0) value else fallback
 
-    private fun sanitizeNonNegative(
-        value: Double,
-        fallback: Double,
-    ): Double = if (value.isFinite() && value >= 0.0) value else fallback
+    private fun sanitizeNonNegative(value: Double, fallback: Double): Double = if (value.isFinite() && value >= 0.0) value else fallback
 }

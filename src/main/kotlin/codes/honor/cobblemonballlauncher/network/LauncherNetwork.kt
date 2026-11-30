@@ -20,9 +20,7 @@ object CycleAmmoModePayload : CustomPacketPayload {
     override fun type(): CustomPacketPayload.Type<out CustomPacketPayload> = TYPE
 }
 
-data class SyncAmmoModePayload(
-    val mode: AmmoMode,
-) : CustomPacketPayload {
+data class SyncAmmoModePayload(val mode: AmmoMode) : CustomPacketPayload {
     override fun type(): CustomPacketPayload.Type<out CustomPacketPayload> = TYPE
 
     companion object {
@@ -56,10 +54,7 @@ object LauncherNetwork {
         PacketDistributor.sendToPlayer(player, SyncAmmoModePayload(mode))
     }
 
-    fun applyModeAndNotify(
-        player: ServerPlayer,
-        nextMode: AmmoMode,
-    ) {
+    fun applyModeAndNotify(player: ServerPlayer, nextMode: AmmoMode) {
         BallAmmoHooks.setPlayerAmmoMode(player, nextMode)
         syncToPlayer(player)
         val color =
@@ -75,10 +70,7 @@ object LauncherNetwork {
         )
     }
 
-    private fun handleCycleModeOnServer(
-        payload: CycleAmmoModePayload,
-        context: IPayloadContext,
-    ) {
+    private fun handleCycleModeOnServer(payload: CycleAmmoModePayload, context: IPayloadContext) {
         context.enqueueWork {
             val serverPlayer = context.player() as? ServerPlayer ?: return@enqueueWork
             val next = BallAmmoHooks.getPlayerAmmoMode(serverPlayer).next()
@@ -86,10 +78,7 @@ object LauncherNetwork {
         }
     }
 
-    private fun handleSyncModeOnClient(
-        payload: SyncAmmoModePayload,
-        context: IPayloadContext,
-    ) {
+    private fun handleSyncModeOnClient(payload: SyncAmmoModePayload, context: IPayloadContext) {
         context.enqueueWork {
             val player = context.player()
             BallAmmoHooks.setPlayerAmmoMode(player, payload.mode)

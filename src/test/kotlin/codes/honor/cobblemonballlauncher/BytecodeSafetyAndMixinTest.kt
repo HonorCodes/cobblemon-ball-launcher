@@ -140,11 +140,7 @@ class BytecodeSafetyAndMixinTest {
         assertNotNull(ballResource, "Expected Cobblemon EmptyPokeBallEntity on test classpath")
     }
 
-    private fun assertMethodExists(
-        className: String,
-        methodName: String,
-        descriptor: String,
-    ) {
+    private fun assertMethodExists(className: String, methodName: String, descriptor: String) {
         val resourcePath = className.replace('.', '/') + ".class"
         val stream = Thread.currentThread().contextClassLoader.getResourceAsStream(resourcePath)
         assertNotNull(stream, "Missing target class $className")
@@ -172,11 +168,7 @@ class BytecodeSafetyAndMixinTest {
         )
     }
 
-    private fun scanClassReferences(
-        reader: ClassReader,
-        ownerClass: String,
-        violations: MutableList<String>,
-    ) {
+    private fun scanClassReferences(reader: ClassReader, ownerClass: String, violations: MutableList<String>) {
         fun checkInternalName(internalName: String?) {
             if (internalName == null) return
             if (forbiddenServerPrefixes.any { internalName.startsWith(it) }) {
@@ -189,7 +181,9 @@ class BytecodeSafetyAndMixinTest {
             val type = Type.getType(desc)
             when (type.sort) {
                 Type.OBJECT -> checkInternalName(type.internalName)
+
                 Type.ARRAY -> if (type.elementType.sort == Type.OBJECT) checkInternalName(type.elementType.internalName)
+
                 Type.METHOD -> {
                     checkDescriptor(type.returnType.descriptor)
                     type.argumentTypes.forEach { checkDescriptor(it.descriptor) }
@@ -221,30 +215,16 @@ class BytecodeSafetyAndMixinTest {
                     checkDescriptor(descriptor)
                     exceptions?.forEach(::checkInternalName)
                     return object : MethodVisitor(Opcodes.ASM9) {
-                        override fun visitTypeInsn(
-                            opcode: Int,
-                            type: String,
-                        ) {
+                        override fun visitTypeInsn(opcode: Int, type: String) {
                             checkInternalName(type)
                         }
 
-                        override fun visitFieldInsn(
-                            opcode: Int,
-                            owner: String,
-                            name: String,
-                            descriptor: String,
-                        ) {
+                        override fun visitFieldInsn(opcode: Int, owner: String, name: String, descriptor: String) {
                             checkInternalName(owner)
                             checkDescriptor(descriptor)
                         }
 
-                        override fun visitMethodInsn(
-                            opcode: Int,
-                            owner: String,
-                            name: String,
-                            descriptor: String,
-                            isInterface: Boolean,
-                        ) {
+                        override fun visitMethodInsn(opcode: Int, owner: String, name: String, descriptor: String, isInterface: Boolean) {
                             checkInternalName(owner)
                             checkDescriptor(descriptor)
                         }

@@ -32,8 +32,7 @@ object LaunchedBallTracker {
         Collections.synchronizedSet(
             Collections.newSetFromMap(
                 object : LinkedHashMap<UUID, Boolean>(256, 0.75f, true) {
-                    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<UUID, Boolean>?): Boolean =
-                        size > MAX_TRACKED_SHOT_IDS
+                    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<UUID, Boolean>?): Boolean = size > MAX_TRACKED_SHOT_IDS
                 },
             ),
         )
@@ -78,10 +77,7 @@ object LaunchedBallTracker {
 
     fun isStabilized(entity: EmptyPokeBallEntity): Boolean = entity.persistentData.getBoolean(TAG_STABILIZED)
 
-    fun markBallisticsApplied(
-        entity: EmptyPokeBallEntity,
-        baseCatchMultiplier: Double,
-    ): Boolean {
+    fun markBallisticsApplied(entity: EmptyPokeBallEntity, baseCatchMultiplier: Double): Boolean {
         val tag = entity.persistentData
         if (tag.getBoolean(TAG_APPLIED)) {
             return false
