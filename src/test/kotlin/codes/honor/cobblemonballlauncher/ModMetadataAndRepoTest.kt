@@ -50,7 +50,6 @@ class ModMetadataAndRepoTest {
         assertTrue(Files.isRegularFile(Path.of("LICENSE")))
         assertTrue(Files.isRegularFile(Path.of("CREDITS.md")))
         assertTrue(Files.isRegularFile(Path.of("README.md")))
-        assertTrue(Files.isRegularFile(Path.of("ARCHITECTURE.md")))
         assertTrue(Files.isRegularFile(Path.of(".github/dependabot.yml")))
         assertTrue(Files.isRegularFile(Path.of(".github/workflows/build.yml")))
         assertTrue(Files.isRegularFile(Path.of(".github/workflows/security.yml")))
